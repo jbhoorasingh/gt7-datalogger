@@ -64,6 +64,10 @@ ERROR_CURRENT_FOR = 5.0
 PROBE_PORT = 9
 PROBE_EVERY = 10.0
 
+# Linux's routing table, where a container finds the gateway it is behind.
+ROUTES = "/proc/net/route"
+RTF_UP = 0x1
+
 LOCAL_NETWORK_BLOCKED = (
     "macOS is blocking the local network for this app: allow it in "
     "System Settings › Privacy & Security › Local Network"
@@ -118,6 +122,41 @@ def describe_send_error(
         return "the PlayStation refused the heartbeat: is GT7 running?"
     return exc.strerror or str(exc)
 
+
+def gateway_to(ip: str, routes: str = ROUTES) -> str | None:
+    """The gateway this machine reaches `ip` through, or None.
+
+    None when `ip` is on a network this machine is attached to, and when
+    there is no Linux routing table to read. A container on a bridge
+    network reaches the PlayStation through the bridge's gateway, and on
+    Docker Desktop (and rootless Docker or Podman) the console's telemetry
+    arrives from that gateway's address, not the console's own (#239).
+    """
+    try:
+        target = int(ipaddress.IPv4Address(ip))
+        with open(routes, encoding="ascii") as f:
+            lines = f.read().splitlines()[1:]
+    except (OSError, ValueError):
+        return None
+    best: tuple[int, int, int] | None = None  # (mask, -metric, gateway)
+    for line in lines:
+        fields = line.split()
+        try:
+            dest, gateway, mask = (
+                int.from_bytes(bytes.fromhex(fields[i]), "little") for i in (1, 2, 7)
+            )
+            flags, metric = int(fields[3], 16), int(fields[6])
+        except (IndexError, ValueError):
+            continue
+        if not flags & RTF_UP or target & mask != dest:
+            continue
+        if best is None or (mask, -metric) > best[:2]:
+            best = (mask, -metric, gateway)
+    if best is None or best[2] == 0:
+        return None
+    return str(ipaddress.IPv4Address(best[2]))
+
+
 PacketCallback = Callable[[TelemetryPacket], Awaitable[None]]
 
 
@@ -137,6 +176,10 @@ class UdpTelemetrySource:
         # The saved console IP as an address (#185): a hostname is resolved
         # once, not on every send, and strangers are compared against it.
         self._resolved: tuple[str, str] | None = None
+        # The gateway the saved console is reached through, if any (#239):
+        # behind a NAT (Docker Desktop) its telemetry arrives from there.
+        self._gateway: str | None = None
+        self._gateway_logged = False
         # The last UDP error and why it matters, cleared by the next packet
         # that decrypts (#181). Shown in status as heartbeat_error while it
         # keeps recurring (ERROR_CURRENT_FOR).
@@ -202,6 +245,8 @@ class UdpTelemetrySource:
         self._console_addr = None
         self._last_packet_at = 0.0
         self._resolved = None
+        self._gateway = None
+        self._gateway_logged = False
         self._error = None
 
     async def _open(self) -> None:
@@ -309,6 +354,7 @@ class UdpTelemetrySource:
                 log.warning("console address %s does not resolve: %s", name, exc)
                 return name  # try again next heartbeat; sendto may still manage
         self._resolved = (name, ip)
+        self._gateway = gateway_to(ip)
         return ip
 
     async def discover(
@@ -395,12 +441,41 @@ class UdpTelemetrySource:
         With an IP saved, only that address is the console; anything else
         on UDP 33740 — a second PlayStation, a scanner, a stray packet on a
         café network — is dropped unread. Find console still hears everyone:
-        its window is how a wrong saved IP gets found out.
+        its window is how a wrong saved IP gets found out. A console behind
+        a NAT has been given its own address by `_from_console` before this
+        is asked.
         """
         if not self._settings.ps_ip or self._found is not None:
             return False
         resolved = self._resolved[1] if self._resolved else self._settings.ps_ip
         return host not in (resolved, self._settings.ps_ip)
+
+    def _from_console(self, host: str) -> str:
+        """`host`, or the saved console when `host` is the NAT in front of it (#239).
+
+        Docker Desktop rewrites the source of what it forwards into a
+        container to the bridge gateway, so the saved console's telemetry
+        arrives from the address we route to it through. That gateway is
+        the console as far as this socket can tell: its packets are let in,
+        and everything downstream (the stream's owner, Find console's
+        answer) sees the address the heartbeat goes to rather than one
+        nothing can be sent to. Every sender looks alike behind such a NAT,
+        so the saved IP no longer keeps a second console out.
+        """
+        if not self._settings.ps_ip or self._resolved is None:
+            return host
+        console = self._resolved[1]
+        if host != self._gateway or host == console:
+            return host
+        if not self._gateway_logged:
+            self._gateway_logged = True
+            log.info(
+                "telemetry is arriving from the gateway %s, not the console at %s: "
+                "taking it as the console (a NAT, as Docker Desktop puts in front "
+                "of a container)",
+                host, console,
+            )
+        return console
 
     def _decode_failed(self, host: str) -> None:
         self._decode_errors += 1
@@ -410,6 +485,7 @@ class UdpTelemetrySource:
             log.warning("failed to decode a packet from %s (not GT7 telemetry?)", host)
 
     def _handle_datagram(self, data: bytes, addr: tuple[str, int]) -> None:
+        addr = (self._from_console(addr[0]), addr[1])
         if self._answered_broadcast_only(addr[0]):
             if self._found is not None and decrypt_packet(data) is not None:
                 self._record_found(addr[0])

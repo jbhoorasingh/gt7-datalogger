@@ -236,6 +236,79 @@ def test_with_an_ip_saved_strangers_are_dropped_unread(service) -> None:
     assert source.stats["packets_received"] == 1
 
 
+# --- #239 -------------------------------------------------------------------
+
+GATEWAY = "172.19.0.1"
+# A container on a compose bridge network: everything off 172.19.0.0/16
+# goes through the bridge's gateway.
+DOCKER_ROUTES = (
+    "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT\n"
+    "eth0\t00000000\t010013AC\t0003\t0\t0\t0\t00000000\t0\t0\t0\n"
+    "eth0\t000013AC\t00000000\t0001\t0\t0\t0\t0000FFFF\t0\t0\t0\n"
+)
+
+
+def test_the_gateway_to_a_console_off_this_network(tmp_path) -> None:
+    routes = tmp_path / "route"
+    routes.write_text(DOCKER_ROUTES)
+    assert listener.gateway_to("192.168.1.60", str(routes)) == GATEWAY
+    # On the bridge network itself: no gateway in between.
+    assert listener.gateway_to("172.19.0.7", str(routes)) is None
+    # Not Linux, or not an IPv4 address: nothing to go by.
+    assert listener.gateway_to("192.168.1.60", str(tmp_path / "missing")) is None
+    assert listener.gateway_to("playstation.lan", str(routes)) is None
+    routes.write_text("Iface\tDestination\nnonsense\n")
+    assert listener.gateway_to("192.168.1.60", str(routes)) is None
+
+
+async def test_telemetry_from_the_nat_gateway_is_the_saved_console(
+    service, monkeypatch, caplog
+) -> None:
+    """Docker Desktop hands the console's packets over from the bridge gateway."""
+    source = service.source
+    assert isinstance(source, UdpTelemetrySource)
+    service.settings.ps_ip = CONSOLE
+    monkeypatch.setattr(listener, "gateway_to", lambda ip: GATEWAY)
+    assert await source._console_ip() == CONSOLE
+    with caplog.at_level("INFO"):
+        source._handle_datagram(_wire(0), (GATEWAY, HEARTBEAT_PORT))
+        source._handle_datagram(_wire(1), (GATEWAY, HEARTBEAT_PORT))
+    assert source.stats["packets_received"] == 2
+    # The stream belongs to the address the heartbeat goes to.
+    assert source.stats["console_ip"] == CONSOLE
+    assert source._heartbeat_targets(CONSOLE) == [CONSOLE]
+    assert len([r for r in caplog.records if "arriving from the gateway" in r.message]) == 1
+    # Anyone else is still a stranger.
+    source._handle_datagram(_wire(2), (STRANGER, HEARTBEAT_PORT))
+    assert source.stats["packets_received"] == 2
+
+
+async def test_find_console_behind_a_nat_answers_with_the_saved_console(
+    service, monkeypatch
+) -> None:
+    """It used to answer with the gateway, which nothing can be sent to."""
+    source = service.source
+    assert isinstance(source, UdpTelemetrySource)
+    service.settings.ps_ip = CONSOLE
+    monkeypatch.setattr(listener, "gateway_to", lambda ip: GATEWAY)
+    await source._console_ip()
+    source._keep = {CONSOLE}
+    source._found = []
+    source._handle_datagram(_wire(), (GATEWAY, HEARTBEAT_PORT))
+    assert source._found == [CONSOLE]
+    assert source.stats["packets_received"] == 1
+
+
+async def test_without_a_gateway_the_saved_ip_is_the_only_console(service, monkeypatch) -> None:
+    source = service.source
+    assert isinstance(source, UdpTelemetrySource)
+    service.settings.ps_ip = CONSOLE
+    monkeypatch.setattr(listener, "gateway_to", lambda ip: None)
+    await source._console_ip()
+    source._handle_datagram(_wire(), (GATEWAY, HEARTBEAT_PORT))
+    assert source.stats["packets_received"] == 0
+
+
 async def test_a_hostname_is_resolved_once(service, monkeypatch) -> None:
     source = service.source
     assert isinstance(source, UdpTelemetrySource)

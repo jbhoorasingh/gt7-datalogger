@@ -16,6 +16,14 @@ Notable changes to GT7 Datalogger. The format follows
 
 ### Fixed
 
+- **Telemetry reaches a Docker Desktop container again (#239).** Docker Desktop hands
+  the PlayStation's packets to the container from the bridge gateway's address
+  (`172.19.0.1`, say), and since 1.0.1 anything not sent from the saved console IP was
+  dropped unread: `packets_received` stayed at 0 with no error. The gateway the console
+  is reached through now counts as the console, and **Find console** answers with the
+  saved IP, not the gateway. If Find console already filled in a `172.x` address, set
+  the console IP back to the PlayStation's own. Behind such a NAT every sender looks
+  alike, so there the saved IP no longer keeps a second console out.
 - **The tire tiles no longer overlap on the overlay strip.** The two columns shrank
   to the width of the caption beneath them, so the right-hand tiles sat over the
   left-hand ones and the widget ran into its neighbor.
