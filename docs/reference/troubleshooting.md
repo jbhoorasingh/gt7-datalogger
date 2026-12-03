@@ -23,6 +23,10 @@ console discovery, GT7 in a session) re-run every 5 s, with **Set console IP** a
 - If you rely on broadcast auto-discovery inside Docker, note that the default bridge
   network cannot see LAN broadcasts — set `GT7_PS_IP` explicitly or use
   `network_mode: host` (Linux only).
+- In Docker on the bridge network, **Find console** can only confirm the IP you saved:
+  its broadcast does not reach the LAN. If the console IP reads as an address like
+  `172.19.0.1` (Docker's gateway: 1.0.1 could fill that in on Docker Desktop), set it
+  back to the PlayStation's own IP.
 - You must be **in a race, time trial, or replay** — GT7 only streams telemetry while
   driving is on screen, not in menus.
 - The default **packet format C** needs GT7 **v1.68+** (and the `~` format doesn't
