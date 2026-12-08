@@ -5,6 +5,13 @@ Notable changes to GT7 Datalogger. The format follows
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-08
+
+Telemetry reaches a Docker Desktop container again, and the tire widget is easier to read.
+A desktop app at 1.0.1 updates to this release in place. The Windows files are still not
+code-signed, so SmartScreen warns before the installer runs (**More info**, then **Run
+anyway**); check them against `SHA256SUMS.txt`.
+
 ### Changed
 
 - **Tire temps are readable on a stream and from the driver's seat.** The tire widget
