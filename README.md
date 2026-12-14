@@ -555,7 +555,7 @@ newer channels are simply absent and the charts skip them.
   attribution.
 - [jbhoorasingh/gt7-datalogger-track-data](https://github.com/jbhoorasingh/gt7-datalogger-track-data)
   — this project's own track data, kept separate because it changes every time somebody
-  drives: surveyed border geometry for GT7 circuits, the catalog of all 122
+  drives: surveyed border geometry for GT7 circuits, the catalog of all 132
   configurations, and the generated `signatures.json` this app vendors. The app can pull
   contributed bundles from it directly (**Tracks → Import ▾ → Pull from shared**) and,
   connected to a sync service (**Settings › Sync**), push its own surveys back once a run has settled.

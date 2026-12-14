@@ -1,13 +1,13 @@
 {
   "meta": {
-    "generated": "2026-10-20",
+    "generated": "2026-12-14",
     "sources": {
       "official": "https://www.gran-turismo.com/gb/gt7/tracklist/ (per-config ids, names, corner counts; exact metres from the metric locale of the same data)",
       "wiki": "https://gran-turismo.fandom.com/wiki/Gran_Turismo_7/Track_List (CC BY-SA: real/original, rain, GT Sophy, reversibility, roadway, page links)"
     },
-    "tracks": 42,
-    "layouts": 86,
-    "configurations_including_reverse": 122
+    "tracks": 43,
+    "layouts": 91,
+    "configurations_including_reverse": 132
   },
   "tracks": [
     {
@@ -281,6 +281,104 @@
           "roadway": "Tarmac",
           "wiki_page": "Autopolis International Racing Course - Shortcut Course",
           "reverse": null
+        }
+      ]
+    },
+    {
+      "name": "Autumn Ring",
+      "official_track_id": "19eec2",
+      "country": "JPN",
+      "country_name": "Japan",
+      "layouts": [
+        {
+          "name": "Grand Prix",
+          "official_id": "6778d7",
+          "official_name": "Autumn Ring - GP",
+          "turns": 42,
+          "length_m": 8723,
+          "elevation_m": 66,
+          "longest_straight_m": 920,
+          "type": "original",
+          "rain": false,
+          "sophy": "no",
+          "roadway": "Tarmac",
+          "wiki_page": "Autumn Ring - GP",
+          "reverse": {
+            "official_id": "3923cd",
+            "turns": 42
+          }
+        },
+        {
+          "name": "West",
+          "official_id": "a0b68f",
+          "official_name": "Autumn Ring - West",
+          "turns": 32,
+          "length_m": 6350,
+          "elevation_m": 66,
+          "longest_straight_m": 750,
+          "type": "original",
+          "rain": false,
+          "sophy": "no",
+          "roadway": "Tarmac",
+          "wiki_page": "Autumn Ring - West",
+          "reverse": {
+            "official_id": "e6b22a",
+            "turns": 32
+          }
+        },
+        {
+          "name": "East",
+          "official_id": "2dc78a",
+          "official_name": "Autumn Ring - East",
+          "turns": 27,
+          "length_m": 5323,
+          "elevation_m": 53,
+          "longest_straight_m": 920,
+          "type": "original",
+          "rain": false,
+          "sophy": "no",
+          "roadway": "Tarmac",
+          "wiki_page": "Autumn Ring - East",
+          "reverse": {
+            "official_id": "d3d9aa",
+            "turns": 27
+          }
+        },
+        {
+          "name": "Autumn Ring",
+          "official_id": "6f7618",
+          "official_name": "Autumn Ring",
+          "turns": 17,
+          "length_m": 2950,
+          "elevation_m": 25,
+          "longest_straight_m": 425,
+          "type": "original",
+          "rain": false,
+          "sophy": "no",
+          "roadway": "Tarmac",
+          "wiki_page": "Autumn Ring (Location)",
+          "reverse": {
+            "official_id": "9702ab",
+            "turns": 17
+          }
+        },
+        {
+          "name": "Mini",
+          "official_id": "89d3ed",
+          "official_name": "Autumn Ring - Mini",
+          "turns": 11,
+          "length_m": 1285,
+          "elevation_m": 16,
+          "longest_straight_m": 250,
+          "type": "original",
+          "rain": false,
+          "sophy": "no",
+          "roadway": "Tarmac",
+          "wiki_page": "Autumn Ring - Mini",
+          "reverse": {
+            "official_id": "d6558e",
+            "turns": 11
+          }
         }
       ]
     },

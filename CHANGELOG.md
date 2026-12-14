@@ -5,6 +5,15 @@ Notable changes to GT7 Datalogger. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Autumn Ring is in the track catalog.** GT7 1.73 added it after the shipped catalog
+  was generated, so there was no layout to confirm an Autumn Ring survey against. The
+  catalog now carries its five layouts (Grand Prix, West, East, Autumn Ring and Mini) and
+  their reverse configurations (43 tracks, 132 configurations), so a survey there can be
+  confirmed and synced. No signature ships for it yet: name the circuit yourself the
+  first time.
+
 ## [1.0.2] - 2026-12-08
 
 Telemetry reaches a Docker Desktop container again, and the tire widget is easier to read.

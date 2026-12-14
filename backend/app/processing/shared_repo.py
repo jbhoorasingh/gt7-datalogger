@@ -102,7 +102,7 @@ def validate_index(raw: Any) -> list[dict[str, Any]]:
     """The bundles an untrusted index offers, rebuilt from checked values.
 
     Configurations without a bundle are what most of the index is — the
-    catalog's 121 layouts, listed so the site can show coverage — and they are
+    catalog's 132 layouts, listed so the site can show coverage — and they are
     simply not this module's business.
     """
     if not isinstance(raw, dict) or raw.get("format") != INDEX_FORMAT:
