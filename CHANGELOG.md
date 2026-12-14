@@ -5,14 +5,24 @@ Notable changes to GT7 Datalogger. The format follows
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-15
+
+Autumn Ring, new in GT7 1.73, is recognised and can be surveyed and synced. A desktop app
+at 1.0.1 or later updates to this release in place. The Windows files are still not
+code-signed, so SmartScreen warns before the installer runs (**More info**, then **Run
+anyway**); check them against `SHA256SUMS.txt`.
+
 ### Added
 
-- **Autumn Ring is in the track catalog.** GT7 1.73 added it after the shipped catalog
+- **Autumn Ring is recognised.** GT7 1.73 added it after the shipped catalog
   was generated, so there was no layout to confirm an Autumn Ring survey against. The
   catalog now carries its five layouts (Grand Prix, West, East, Autumn Ring and Mini) and
   their reverse configurations (43 tracks, 132 configurations), so a survey there can be
-  confirmed and synced. No signature ships for it yet: name the circuit yourself the
-  first time.
+  confirmed and synced. Signatures for all five ship too, built from the laps
+  zetetos/gt-telemetry published, so a session there is named on its first completed lap.
+- **More circuits recognised out of the box.** 87 configurations, up from 80: the five at
+  Autumn Ring, Suzuka Circuit East Course and Autopolis Short Course. 64 of them now take
+  their geometry from a surveyed road instead of one captured lap, up from 26.
 
 ## [1.0.2] - 2026-12-08
 

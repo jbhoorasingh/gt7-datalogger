@@ -155,7 +155,7 @@ sponsored by Sony Interactive Entertainment or Polyphony Digital.
 
 ### Tracks
 
-- **Track auto-identification** — 80 GT7 configurations are recognised out of the box,
+- **Track auto-identification** — 87 GT7 configurations are recognised out of the box,
   from signatures shipped with the app, so a fresh install tags sessions on the first
   lap without you naming anything. Naming a circuit yourself always outranks a shipped
   name, surveyed circuits identify themselves from their borders, and a lap driven the
@@ -286,7 +286,7 @@ GT7_SOURCE=sim docker compose up --build
 Images are published to GitHub Container Registry, so you can skip the build:
 
 ```bash
-TAG=latest  # amd64 (use a release tag like 1.0.2 on arm64)
+TAG=latest  # amd64 (use a release tag like 1.0.3 on arm64)
 
 docker pull ghcr.io/jbhoorasingh/gt7-datalogger:${TAG}
 
@@ -331,7 +331,7 @@ serve a **pre-built** frontend. The capture workload itself is light (decrypt + 
 
 > **Prefer Docker on a 64-bit Pi.** Tagged releases publish an `arm64` image, so on a
 > Pi Zero 2 W / 4 / 5 running 64-bit Raspberry Pi OS you can pull a release tag
-> (`ghcr.io/jbhoorasingh/gt7-datalogger:1.0.2`, **not** `:latest` — see
+> (`ghcr.io/jbhoorasingh/gt7-datalogger:1.0.3`, **not** `:latest` — see
 > [Use the prebuilt image](#use-the-prebuilt-image)) and skip this section entirely.
 > The native route below stays the right answer for ARMv6 (Zero W) and for anyone who'd
 > rather not run Docker.
@@ -548,7 +548,7 @@ newer channels are simply absent and the charts skip them.
   parser for ESP32 / ESP8266 boards, and a great reference for the packet format.
 - [zetetos/gt-telemetry](https://github.com/zetetos/gt-telemetry) — a Go telemetry
   library, and the source of the **circuit captures the shipped track signatures are
-  built from**: 85 recorded laps, one per configuration, published as world coordinates
+  built from**: 90 recorded laps, one per configuration, published as world coordinates
   under MIT. Their coordinates are GT7's own, so they line up with ours with no
   transform — which is what makes a circuit identify itself on a fresh install before
   anyone has driven or surveyed it. Not affiliated; the captures are used with
